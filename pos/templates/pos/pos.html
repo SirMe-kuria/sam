@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="card shadow-lg p-4">
+    <h3 class="mb-4 text-center">🛒 Smart Butchery - Point of Sale</h3>
+    <div class="row">
+      <!-- Form Section -->
+      <div class="col-md-6 border-end">
+        <h5>New Transaction</h5>
+        <form id="pos-form">
+          <div class="mb-3">
+            <label for="item" class="form-label">Item</label>
+            <input type="text" id="item" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <input type="number" id="quantity" class="form-control" min="1" value="1" required>
+          </div>
+          <div class="mb-3">
+            <label for="price" class="form-label">Price (KES)</label>
+            <input type="number" id="price" class="form-control" min="0" value="0" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+        </form>
+      </div>
+
+      <!-- Cart Section -->
+      <div class="col-md-6">
+        <h5 class="text-center">Cart</h5>
+        <ul class="list-group mb-3" id="cart-list">
+          <li class="list-group-item text-muted text-center">No items in cart.</li>
+        </ul>
+        <h5 class="text-end">Total: <span id="total">KES 0.00</span></h5>
+        <button class="btn btn-success w-100 mt-2" onclick="checkoutCart()">
+          <i class="fas fa-credit-card"></i> Checkout
+        </button>
+        <button class="btn btn-danger w-100 mt-2" onclick="cart.length = 0; updateCart()">
+          <i class="fas fa-trash"></i> Clear Cart
+        </button>
+        <a href="{% url 'sales_report' %}" class="btn btn-primary mt-4">
+          📈 View Sales Report
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const cart = [];
+  const cartList = document.getElementById("cart-list");
+  const totalDisplay = document.getElementById("total");
+
+  document.getElementById("pos-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const item = document.getElementById("item").value.trim();
+    const quantity = parseInt(document.getElementById("quantity").value);
+    const price = parseFloat(document.getElementById("price").value);
+    
+    if (!item || quantity <= 0 || price < 0) return;
+
+    cart.push({ item, quantity, price, total: quantity * price });
+    updateCart();
+    this.reset();
+  });
+
+  function updateCart() {
+    cartList.innerHTML = '';
+    let grandTotal = 0;
+    cart.forEach((entry, index) => {
+      grandTotal += entry.total;
+      const li = document.createElement('li');
+      li.className = "list-group-item d-flex justify-content-between align-items-center";
+      li.innerHTML = `
+        <div>
+          <strong>${entry.item}</strong><br>
+          <small>${entry.quantity} × KES ${entry.price.toFixed(2)}</small>
+        </div>
+        <span>KES ${entry.total.toFixed(2)}</span>
+      `;
+      cartList.appendChild(li);
+    });
+
+    if (cart.length === 0) {
+      cartList.innerHTML = `<li class="list-group-item text-muted text-center">No items in cart.</li>`;
+    }
+
+    totalDisplay.textContent = `KES ${grandTotal.toFixed(2)}`;
+  }
+
+  function checkoutCart() {
+    if (cart.length === 0) {
+      alert("Cart is empty!");
+      return;
+    }
+
+    fetch("{% url 'process_checkout' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken"),
+      },
+      body: JSON.stringify({ cart }),
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert("✅ Order placed and recorded successfully!");
+      cart.length = 0;
+      updateCart();
+    })
+    .catch(err => console.error(err));
+  }
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+</script>
+{% endblock %}

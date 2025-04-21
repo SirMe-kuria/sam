@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4">
+    <div class="card shadow-sm p-4">
+        <h3>Sales Analytics Dashboard</h3>
+
+        <!-- Updated KPI Cards -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card p-3 mb-3 bg-light">
+                    <h6>🟢 Today's Sales</h6>
+                    <p id="today-sales" class="h4 text-success">Ksh 0</p>
+                    <small id="today-quantity">0 items</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 mb-3 bg-light">
+                    <h6>🔁 Weekly Sales</h6>
+                    <p id="week-sales" class="h4 text-primary">Ksh 0</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 mb-3 bg-light">
+                    <h6>📅 Monthly Sales</h6>
+                    <p id="month-sales" class="h4 text-warning">Ksh 0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="itemDropdown">Select Item:</label>
+            <select id="itemDropdown" class="form-control">
+                <option value="Beef">Beef</option>
+                <option value="Chicken">Chicken</option>
+                <option value="Mutton">Mutton</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Item Trend</h5>
+                <canvas id="itemTrendChart"></canvas>
+            </div>
+            <div class="col-md-6">
+                <h5>Monthly Comparison</h5>
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h5>Item Distribution</h5>
+                <canvas id="itemPieChart"></canvas>
+            </div>
+            <div class="col-md-6">
+                <h5>Sales Heatmap (Days)</h5>
+                <canvas id="heatmapChart"></canvas>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="{% url 'export_csv' %}" class="btn btn-outline-secondary">Export CSV</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 🔄 Auto-Updating KPIs Every 15s
+    async function fetchTodayKPIs() {
+        const res = await fetch('/api/kpis/');
+        const data = await res.json();
+        document.getElementById('today-sales').textContent = `Ksh ${data.today_sales}`;
+        document.getElementById('today-quantity').textContent = `${data.today_quantity} items`;
+        document.getElementById('week-sales').textContent = `Ksh ${data.week_sales}`;
+        document.getElementById('month-sales').textContent = `Ksh ${data.month_sales}`;
+    }
+
+    async function fetchItemTrend(item) {
+        const res = await fetch(`/api/trend/${item}/`);
+        const data = await res.json();
+        itemTrendChart.data.labels = Object.keys(data);
+        itemTrendChart.data.datasets[0].data = Object.values(data);
+        itemTrendChart.update();
+    }
+
+    async function fetchMonthlyComparison() {
+        const res = await fetch('/api/monthly/');
+        const data = await res.json();
+        monthlyChart.data.datasets[0].data = [data.last_month, data.this_month];
+        monthlyChart.update();
+    }
+
+    async function fetchHeatmap() {
+        const res = await fetch('/export/csv/');
+        const csvText = await res.text();
+        const lines = csvText.split('\n').slice(1);
+        const counts = {};
+        for (const line of lines) {
+            const parts = line.split(',');
+            if (parts.length >= 5) {
+                const date = parts[4].split('T')[0];
+                counts[date] = (counts[date] || 0) + 1;
+            }
+        }
+        const labels = Object.keys(counts);
+        const data = Object.values(counts);
+        heatmapChart.data.labels = labels;
+        heatmapChart.data.datasets[0].data = data;
+        heatmapChart.update();
+    }
+
+    const itemTrendChart = new Chart(document.getElementById('itemTrendChart'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'KES',
+                data: [],
+                backgroundColor: 'rgba(75, 192, 192, 0.6)'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    const monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Last Month', 'This Month'],
+            datasets: [{
+                label: 'KES',
+                data: [],
+                backgroundColor: ['gray', 'blue']
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    const itemPieChart = new Chart(document.getElementById('itemPieChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Beef', 'Chicken', 'Mutton'],
+            datasets: [{
+                label: 'Items',
+                data: [45, 25, 30],
+                backgroundColor: ['red', 'yellow', 'green']
+            }]
+        }
+    });
+
+    const heatmapChart = new Chart(document.getElementById('heatmapChart'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Sales/Day',
+                data: [],
+                backgroundColor: 'orange'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    document.getElementById('itemDropdown').addEventListener('change', (e) => {
+        fetchItemTrend(e.target.value);
+    });
+
+    // Initial load
+    fetchTodayKPIs();
+    fetchItemTrend('Beef');
+    fetchMonthlyComparison();
+    fetchHeatmap();
+
+    // Auto-refresh KPIs
+    setInterval(fetchTodayKPIs, 15000);
+</script>
+{% endblock %}

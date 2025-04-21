@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">Smart Butchery</a>
+        <div>
+            <a class="text-light mx-2" href="#">🏠 Dashboard</a>
+            <a class="text-light mx-2" href="{% url 'inventory_list'%}">📦 Inventory</a>
+            <a class="text-light mx-2" href="{% url 'report_list'%}">✔️ Quality Control</a>
+            <a class="text-light mx-2" href="{% url 'pos_home' %}">🛒 POS System</a>
+            <a class="text-light mx-2" href="{% url 'analytics' %}">📊 Analytics</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4 text-center">
+    <div class="alert alert-light">
+        <h3 class="text-danger">Welcome to Smart Butchery!</h3>
+        <p>Your one-stop solution for efficient butchery management. We help you streamline operations, track inventory in real-time, ensure top-notch quality control, and boost sales with insightful analytics.</p>
+        <a href="#" class="btn btn-danger">Explore Our Features</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Real-time Inventory</h5>
+                <p>Stock levels are optimal.</p>
+                <i class="fas fa-warehouse fa-2x"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Temperature & Humidity</h5>
+                <p>Temperature: 2°C, Humidity: 60%</p>
+                <i class="fas fa-thermometer-half fa-2x"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Sales Today</h5>
+                <p><strong>Kes{{ total_sales_today|floatformat:0 }}</strong></p>
+                <i class="fas fa-dollar-sign fa-2x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

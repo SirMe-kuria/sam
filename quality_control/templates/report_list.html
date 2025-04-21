@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2 style="text-align: center; margin-bottom: 2rem;">Quality Reports</h2>
+
+    {% if reports %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.id }}</td>
+                    <td>{{ report.description }}</td>
+                    <td>{{ report.status }}</td>
+                    <td>{{ report.created_at|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; color: #6c757d; font-size: 1.1rem;">No quality reports available.</p>
+    {% endif %}
+
+    <div style="text-align: center;">
+        <a href="{% url 'add_report' %}" class="button">Add New Report</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Butchery - Quality Control</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #343a40;
+            color: white;
+            padding: 1rem 2rem;
+            text-align: center;
+        }
+        .container {
+            max-width: 960px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #e9ecef;
+            text-align: left;
+        }
+        a.button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #007bff;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 1rem;
+        }
+        a.button:hover {
+            background: #0056b3;
+        }
+        .success {
+            background: #d4edda;
+            padding: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background: #f1f3f5;
+            color: #343a40;
+            text-align: left;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Smart Butchery - Quality Control</h1>
+    </header>
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>
